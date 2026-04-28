@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEPA Pre &amp; Post Construction Checklist — Manual Entry</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #f4f4f4;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  padding: 40px 16px;
+}
+.card {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+  width: 100%;
+  max-width: 640px;
+  overflow: hidden;
+}
+.card-header { background: #CD040B; color: #fff; padding: 24px 28px; }
+.card-header h1 { font-size: 20px; font-weight: 600; }
+.card-header p  { font-size: 13px; opacity: 0.85; margin-top: 4px; }
+.card-body { padding: 28px; }
+
+/* Section labels */
+.sec-label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .8px; color: #CD040B;
+  margin-bottom: 14px; padding-bottom: 6px; border-bottom: 2px solid #CD040B;
+}
+
+/* Fields */
+.field { margin-bottom: 16px; }
+.field label { display: block; font-size: 13px; font-weight: 600; color: #333; margin-bottom: 5px; }
+.field input, .field textarea, .field select {
+  width: 100%; padding: 9px 12px; border: 1px solid #ccc;
+  border-radius: 5px; font-size: 13px; color: #222;
+  outline: none; font-family: inherit; transition: border-color .2s;
+}
+.field textarea { resize: vertical; min-height: 72px; }
+.field input:focus, .field textarea:focus, .field select:focus {
+  border-color: #CD040B; box-shadow: 0 0 0 2px rgba(205,4,11,.1);
+}
+.field .hint { font-size: 11px; color: #888; margin-top: 3px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 480px) { .field-row { grid-template-columns: 1fr; } }
+
+/* Special requirements box */
+.special-box {
+  background: #fff8e1; border: 2px solid #f59e0b;
+  border-radius: 8px; padding: 20px; margin: 18px 0;
+}
+.special-box .sec-label { color: #b45309; border-color: #f59e0b; }
+.special-box .field input,
+.special-box .field textarea { background: #fff; }
+.special-box .field input:focus,
+.special-box .field textarea:focus {
+  border-color: #f59e0b; box-shadow: 0 0 0 2px rgba(245,158,11,.15);
+}
+
+/* Checkboxes */
+.cb-group { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 6px; }
+.cb-item { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.cb-item input[type=checkbox] { width: 16px; height: 16px; cursor: pointer; accent-color: #CD040B; }
+.cb-item span { font-size: 13px; font-weight: 600; color: #333; }
+
+/* Buttons */
+.btn {
+  width: 100%; padding: 12px; background: #CD040B; color: #fff;
+  border: none; border-radius: 5px; font-size: 15px; font-weight: 600;
+  cursor: pointer; transition: background .2s; margin-top: 4px;
+}
+.btn:hover { background: #a8030a; }
+
+/* Status */
+.status-msg {
+  margin-top: 14px; padding: 10px 14px; border-radius: 5px;
+  font-size: 13px; display: none;
+}
+.status-msg.error { background: #fdecea; color: #b00020; border: 1px solid #f5b7b7; }
+
+hr.divider { border: none; border-top: 1px solid #eee; margin: 20px 0; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="card-header">
+    <h1>NEPA Pre &amp; Post Construction Checklist</h1>
+    <p>Fill in all fields below, then click Generate Checklist PDF.</p>
+  </div>
+  <div class="card-body">
+
+    <!-- Site Info -->
+    <div class="sec-label">Site Information</div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="f-date">Meeting Date</label>
+        <input type="text" id="f-date" placeholder="e.g. April 28, 2026">
+      </div>
+      <div class="field">
+        <label for="f-site-type">Site Type</label>
+        <select id="f-site-type" onchange="toggleSiteTypeOther()">
+          <option value="">-- Select --</option>
+          <option value="Macro">Macro</option>
+          <option value="Small Cell">Small Cell</option>
+          <option value="In-Building">In-Building</option>
+          <option value="Other">Other (specify)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="f-site-name">Site Name</label>
+      <input type="text" id="f-site-name" placeholder="e.g. NC-DURHAM-0042">
+    </div>
+
+    <div class="field" id="site-type-other-wrap" style="display:none">
+      <label for="f-site-type-other">Site Type — Specify:</label>
+      <input type="text" id="f-site-type-other" placeholder="Describe site type">
+    </div>
+
+    <div class="field">
+      <label for="f-nepa-consultant">NEPA Consultant</label>
+      <input type="text" id="f-nepa-consultant" placeholder="Name of NEPA Consultant">
+    </div>
+
+    <div class="field">
+      <label for="f-re-specialist">Real Estate / Regulatory Specialist</label>
+      <input type="text" id="f-re-specialist" placeholder="Name of RE/Regulatory Specialist">
+    </div>
+
+    <hr class="divider">
+
+    <!-- Personnel -->
+    <div class="sec-label">Personnel</div>
+
+    <div class="field">
+      <label for="f-cm">Construction Manager Name</label>
+      <input type="text" id="f-cm" placeholder="Construction Manager Name">
+    </div>
+
+    <div class="field">
+      <label for="f-gc">General Contractor Name &amp; Company Name</label>
+      <input type="text" id="f-gc" placeholder="Name, Company Name">
+    </div>
+
+    <hr class="divider">
+
+    <!-- Special Requirements -->
+    <div class="special-box">
+      <div class="sec-label">⚠ Special Requirements</div>
+
+      <div class="field">
+        <label>NEPA Requirement Type(s) — Check all that apply:</label>
+        <div class="cb-group">
+          <label class="cb-item"><input type="checkbox" id="cb-avian"><span>Avian</span></label>
+          <label class="cb-item"><input type="checkbox" id="cb-shpo"><span>SHPO</span></label>
+          <label class="cb-item"><input type="checkbox" id="cb-tribal"><span>Tribal</span></label>
+          <label class="cb-item">
+            <input type="checkbox" id="cb-other" onchange="toggleOtherCb(this)">
+            <span>Other</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field" id="other-cb-wrap" style="display:none">
+        <label for="f-other-type">Other — Specify:</label>
+        <input type="text" id="f-other-type" placeholder="Describe the other NEPA requirement type">
+      </div>
+
+      <div class="field">
+        <label for="f-requirements">Describe / List Requirements:</label>
+        <textarea id="f-requirements" rows="6"
+          placeholder="List all special requirements as set forth in the regulatory approval…"></textarea>
+        <span class="hint">Required to generate the checklist.</span>
+      </div>
+
+      <div class="field">
+        <label for="f-mon-agency">Monitoring Agency (List All):</label>
+        <textarea id="f-mon-agency" rows="3" placeholder="List all monitoring agencies…"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="f-mon-phone">Monitoring Contact Phone # (List All):</label>
+        <textarea id="f-mon-phone" rows="3" placeholder="List all monitoring contact phone numbers…"></textarea>
+      </div>
+    </div>
+
+    <div class="status-msg" id="status-main"></div>
+    <button class="btn" onclick="generateChecklist()">Generate Checklist PDF</button>
+
+  </div>
+</div>
+
+<script>
+const LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAO8AAABVCAYAAAChIbOqAAAJSUlEQVR4Xu2cT4jVVRTH32JAIcGBRKMmGMFQSGgIwQhRiUGEBF0Mg4IwQS5CBF24cGc7QQKJiGgV0cKgRRBBBEJEgYsIly5dumzpcnrfxz3T8fzu755z31ztvfl9P/DF8b177/u9c8+5f87v/t5oRAghhBBCCCGEEEIIIYQQQgghhBBCCCGEEEIIIYQQQgghhBBCCCGEEEIIIYQQQuaZb89+eOPvhVc2RQ/eOPjIliGEzCC/7196rIMXwWzLEEJmjC8vXbqgA/fPvfuf3r59e7ctRwiZMbBE5qw7cE6dOvXp+J9NR2SG4KxLJjB4548Hb771UAfv9yc/uGPLkAHA4J0v7l29uqID96/de5/dvXnzNVuODAAG73zx89srP+rg/eH9k/dsGTIQGLzzA2dd8hwM3vnBzro/vfPufVuGDAgG73yAGRYzrQ5ezMS2HBkQGxsbpxHAJdk65OWDva0OXMzCtgwhZMYYxKyLG9WYSUq6du3aEVuvj5tjo9n6VraOBtezvr5+4dixY18tLy//Bo1f3ty3b99j/H306NH7586d+6Tmmq5fv75or0HrypUr79k6Qu66x+0t2zaspCyu077XSrgO+RyP8XdcWV1dvSU2XVxcfLKwsPBM/g97w+41Bxc8u0K2DvxDX8f4pc0DBw48wt8nTpy4g+u0dcDn4z76YuPj0yIv6WRn3V8PHsFn7TwQGKPunm1LMK4qXuT48eNIw3faEMFpVPEt0KlwIDjUKFMvJ3R4zkEsqUynvshe0+XLl88eOnToF1tOgqVmz7uysvJN5r0m8pbnCMQzZ87c2LNnz9NRpn6fMEBGBkfPrkkTcC2eb4gQxHYQscFYWgKjrp11ccLKltsRRJwxOsqnQOjUF+UcDiNxTdBawdkwC6CtHJ6T6eAtOdg8Be/58+c/qg1aKwym27Fr0mSlkiYA+16vUF4PIHfGbehghD7rGWAG9dhfMlLHgFpYqv5XI0+kHd0hGCEReLbMNMLqoW+A8ZxMghfOat/TmpfgLQ1AtUIQTWtXCH1cG7giDD568LC3fXKHLfB5OLc8iFlXWFpaejjKGFCU9idFMIOOMnVFdvmdW5puR8nROjOF52QI3rW1tYv2dat5CN4X8XmwTy6APbtCsq+dVmkgmhA5cGFn3T9eff2Jfn9H4gUelrW5wNB4A0D6jAktZwctDAh2v+Q52a5du/6B7OtWsx68Xh9uRxgYa+3aSjqJVZp9c7PuIB77Q8JolDGcVpqdsiTH7tTREudHQsi+Z4XBAgGODKhkLuGckX0ckjQjRSsnm+XgjdgUwiyKrQpsia0QtgrRZW3a4mzRyq6ekg0n2Ef7MPvKoGLfG9Rjf94Sx3aeJu2JO3VEaYk8wXMW7F/7sp2Y/Q8fPoxMY6eeyC7PWznZNMGLwQfla+Rl/0VoWz7HsymE/u1bPUVnbT0L1tgVgzG+G+rI7cRovsP2Z99D9X2vDwIvALG07BvJvP0rsp8olxyu874IndwXuAKuwctqa8eucTIRHF3P+pB895rgrSXZybbVkd6CeDaF8H36+k7w+h9KA+eEqF3RV319GvnMdCdii9wM+/Xa+sW+GXkQYET0btmk5dlzwEilenq/7M2auMeHch5egkkn2KJOBmHfnsr38qKCF7Yt2VGUsuJbRGawvsMPFm8G130ZtaseSHN4nwnZ4Eciygar/n8uE73j8WZQvf8QvJFflsxekEO2k/pIDtSpL8LnyMgbdTKsLHJZVcuLCF6c8vJsA+nth+Al21IiMYTXl5AEY8Suueu1pBxFp66WHVBtVtkGss1CDwJv2ZYSRs/hJWUk0eUlVWRfFJXntNLhESeDZGnv0Tp4MWB53wVCENqlYOS7Re7Ra7xBRAbwyGcnWxXx/AKywZvLLA961gWR2dEasuR4egb0BobWEseJOFlKEoVoGbyY6b39O5TutXaSTRGbestWi3c9siWJ2LV0h0KItGN9DvTNvoOcdQVvD6X3pZ7hdYY6mtFspZoZQidiPFoFL4Ixst8rLecjNo3udwXvroMMdBG75oLOMm07uSeHSmeeB4G374meBYZ0givo9M1UE7zRRBkIfo8iWI14+QUIK5dS8EWupS/w+/AGb+n/iF1zQWfZTjvfrZ69hSeGRDvusb9a4FilpTAkDlVaYmF/rPdoEUdrqdbLOyH4PYp4eQIIgZvL7msi11IbvN6gMkvBSzJ4zgWnSU7ReU9kb2lE7um1VE3w1jhHJGC2CmcI1g8NKBGb1nw34C3lJXvdyq6t2iEJLwOIDvT2W9bg3r1Z+1xtK1o7RzD4skSCDbJHPPvwbApFs+iCt+qS2z+t7NqqHaLwzhGXjvHlbilFzk/XLvEitHaOaYM3EmhQzf47YlP9ZI5H2g512tCS012t7NqqHaLwnm8tyS6ZBW9JVntPMkJr55gmeKOnp3KHYDy8p7nwuSnIXbztEiQHaVrZtVU7RJF+26ljyIj6fhcqzSqd8iIs2SKOhjJYvmFf2ydJqrV2jtrgxXVEAjf3OGOEyPWkMkWw6vGuUz8k0MqurdohhlI2uU+lvWvk/HTp6RcAB/dmG/0QRWvniASLlEXgentICGXsgxAR4TtGbAqV9r6YTSN9XfvAR8SurdohBm+mzMnbs3n3hiHsmbGEtrMwZnTvEAGkn7pp7Rw1wRtZhm5HkiOI2BTC9UjQox4GFyTHIgOMfTSvlV1btUMMkd+lsvIeLoDjlJJdVphVvL2yFtrWy8/WzjGLwYvvW2OjWqEPrI1a2bVVOyRDTaBFzwgjwCNLvVrlfm+ptXPMYvAC/O3dIZhWuURiK7u2aodkCDrrRHq56oEOiSzXosoFLmjtHEF7THiZwQuwDI7sXWvUd8+5lV1btUMyeCeptKwzeaB8i+Xedn76FapxjlkOXoBkXyQv4AkDa8kurezaqh3Sg5fdhWoe+rYgEzrNjIE6pSwqaO0csx68AjLD0wyM2M4g6VjK+INWdm3VDukBhwzgtCV5h+gjwOFwwKMUyHBI3BP1glaAg9trtSoFgQWOZOtbSdlpfoCuRl6AAVwvstGl3AUCFo9F5jL8fbSya6t2yIyBPRycD2IHtkHbFJrmYAghhBBCCCGEEEIIIYQQQgghhBBCCCGEEEIIIYQQQgghhBBCCCGEEEIIIYQQQgghhBBCCCGEEEI/8i+nGCh7eI1zNwAAAABJRU5ErkJggg==';
+
+/* ── init ──────────────────────────────────────────────────────── */
+(function () {
+  const d = new Date();
+  const mo = ['January','February','March','April','May','June',
+              'July','August','September','October','November','December'];
+  document.getElementById('f-date').value =
+    mo[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+})();
+
+/* ── toggle helpers ────────────────────────────────────────────── */
+function toggleSiteTypeOther() {
+  const show = document.getElementById('f-site-type').value === 'Other';
+  document.getElementById('site-type-other-wrap').style.display = show ? 'block' : 'none';
+}
+function toggleOtherCb(cb) {
+  document.getElementById('other-cb-wrap').style.display = cb.checked ? 'block' : 'none';
+}
+
+/* ── generate ──────────────────────────────────────────────────── */
+function generateChecklist() {
+  const meetingDate = document.getElementById('f-date').value.trim();
+  const siteName    = document.getElementById('f-site-name').value.trim();
+  const siteTypeRaw = document.getElementById('f-site-type').value;
+  const siteTypeOth = document.getElementById('f-site-type-other').value.trim();
+  const siteType    = siteTypeRaw === 'Other' ? (siteTypeOth || 'Other') : siteTypeRaw;
+  const nepaCons    = document.getElementById('f-nepa-consultant').value.trim();
+  const reSpec      = document.getElementById('f-re-specialist').value.trim();
+  const cmName      = document.getElementById('f-cm').value.trim();
+  const gcName      = document.getElementById('f-gc').value.trim();
+  const requirements = document.getElementById('f-requirements').value.trim();
+  const monAgency   = document.getElementById('f-mon-agency').value.trim();
+  const monPhone    = document.getElementById('f-mon-phone').value.trim();
+  const types = {
+    avian:    document.getElementById('cb-avian').checked,
+    shpo:     document.getElementById('cb-shpo').checked,
+    tribal:   document.getElementById('cb-tribal').checked,
+    other:    document.getElementById('cb-other').checked,
+    otherText: document.getElementById('f-other-type').value.trim(),
+  };
+
+  const s = document.getElementById('status-main');
+
+  if (!siteName) {
+    s.textContent = 'Site Name is required.';
+    s.className = 'status-msg error'; s.style.display = 'block';
+    document.getElementById('f-site-name').focus(); return;
+  }
+  if (!requirements) {
+    s.textContent = 'Please enter the Special Requirements before generating.';
+    s.className = 'status-msg error'; s.style.display = 'block';
+    document.getElementById('f-requirements').focus(); return;
+  }
+  s.style.display = 'none';
+
+  const html = buildOutput({
+    meetingDate, siteName, siteType, nepaCons, reSpec,
+    cmName, gcName, requirements, monAgency, monPhone, types
+  });
+
+  const win = window.open('', '_blank', 'width=960,height=760');
+  if (!win) {
+    s.textContent = 'Pop-ups are blocked — please allow them and try again.';
+    s.className = 'status-msg error'; s.style.display = 'block'; return;
+  }
+  win.document.write(html);
+  win.document.close();
+}
+
+/* ── helpers ───────────────────────────────────────────────────── */
+function esc(s) {
+  return String(s || '')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function cbChar(checked) { return checked ? '&#9745;' : '&#9744;'; }
+function lines(s) {
+  return String(s || '').split('\n')
+    .map(l => `<div style="min-height:13pt;">${esc(l)}&nbsp;</div>`).join('');
+}
+function monRows(n) {
+  return Array.from({length: n}, () =>
+    `<tr>
+       <td style="padding:7pt 4pt;border:0.5pt solid #bbb;">&nbsp;</td>
+       <td style="padding:7pt 4pt;border:0.5pt solid #bbb;">&nbsp;</td>
+       <td style="padding:7pt 4pt;border:0.5pt solid #bbb;">&nbsp;</td>
+       <td style="padding:7pt 4pt;border:0.5pt solid #bbb;">&nbsp;</td>
+     </tr>`
+  ).join('');
+}
+
+/* ── output HTML ───────────────────────────────────────────────── */
+function buildOutput(d) {
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<title>NEPA Checklist &mdash; ${esc(d.siteName)}</title>
+<style>
+  @page { size: letter; margin: .75in .9in; }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:Arial,Helvetica,sans-serif;font-size:10pt;line-height:1.4;color:#000;background:#fff;}
+  .page{page-break-after:always;padding-bottom:16pt;}
+  .page:last-child{page-break-after:auto;}
+  h1{font-size:22pt;font-weight:900;line-height:1.2;margin-bottom:6pt;}
+  .disclaimer{color:#CD040B;font-weight:700;font-size:9.5pt;margin-bottom:20pt;text-decoration:underline;}
+  .lbl{font-weight:700;font-size:10pt;margin-top:14pt;margin-bottom:3pt;}
+  .lbl-red{color:#CD040B;}
+  .box{border:1pt solid #000;padding:5pt 8pt;min-height:22pt;font-size:10pt;}
+  .box-md{min-height:52pt;}
+  .box-lg{min-height:80pt;}
+  .nepa-row{display:flex;gap:22pt;margin-top:8pt;font-size:10pt;align-items:center;}
+  .nepa-item{display:flex;align-items:center;gap:4pt;}
+  .nepa-item .ck{font-size:14pt;}
+  .ack h2{font-size:13pt;font-weight:900;margin-bottom:6pt;}
+  .ack p{font-style:italic;font-weight:700;font-size:10pt;margin-bottom:14pt;}
+  .sig-lbl{font-weight:700;font-size:10pt;margin-top:16pt;margin-bottom:3pt;}
+  .sig-box{border:1pt solid #000;min-height:22pt;padding:4pt 8pt;}
+  .sig-note{font-size:9pt;color:#555;margin-top:2pt;}
+  .mon-table{width:100%;border-collapse:collapse;margin-top:8pt;font-size:9.5pt;}
+  .mon-table th{background:#e0e0e0;border:0.5pt solid #999;padding:5pt 4pt;text-align:left;}
+  .mon-table td{border:0.5pt solid #bbb;padding:7pt 4pt;}
+  .vz{margin-top:20pt;}
+  .vz img{height:30pt;}
+  .rule{border:none;border-top:2pt solid #000;margin:14pt 0;}
+  .footer-note{color:#CD040B;font-weight:700;font-size:9.5pt;text-decoration:underline;text-align:center;margin-top:60pt;}
+  .post-cert{font-style:italic;font-weight:900;font-size:12.5pt;margin:8pt 0 16pt;}
+  @media screen{
+    html{background:#ccc;}
+    body{max-width:8.5in;margin:.5in auto;padding:.75in .9in;background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.25);}
+    .save-bar{position:fixed;top:0;left:0;right:0;z-index:999;background:#CD040B;color:#fff;padding:10px 20px;
+      display:flex;align-items:center;justify-content:space-between;font-family:Arial,sans-serif;font-size:13px;}
+    .save-bar strong{font-size:14px;}
+    .save-bar button{background:#fff;color:#CD040B;border:none;padding:7px 18px;border-radius:4px;
+      font-size:13px;font-weight:bold;cursor:pointer;}
+    body{padding-top:calc(.75in + 42px);}
+    .page{border-bottom:2pt dashed #ccc;padding-bottom:30pt;margin-bottom:30pt;}
+    .page:last-child{border-bottom:none;}
+  }
+  @media print{
+    .save-bar{display:none!important;}
+    html{background:#fff;}
+    body{max-width:none;margin:0;padding:0;box-shadow:none;}
+  }
+</style></head><body>
+
+<div class="save-bar">
+  <strong>NEPA Pre &amp; Post Construction Checklist &mdash; ${esc(d.siteName)}</strong>
+  <button onclick="window.print()">&#128190; Save as PDF</button>
+</div>
+
+<!-- PAGE 1 -->
+<div class="page">
+  <h1>Verizon Pre &amp; Post Construction<br>NEPA Requirements Checklist</h1>
+  <p class="disclaimer">**This document is for NEPA requirements ONLY and does NOT include any Environmental Evaluations Summary (EES) requirements**</p>
+
+  <div class="lbl">Meeting Date:</div>
+  <div class="box" style="max-width:160pt;">${esc(d.meetingDate)}</div>
+
+  <div class="lbl">Site Name:</div>
+  <div class="box">${esc(d.siteName)}</div>
+
+  <div class="lbl">Site Type: Macro / Small Cell / In-Building / Other (Please Specify):</div>
+  <div class="box">${esc(d.siteType)}</div>
+
+  <div class="lbl">NEPA Consultant:</div>
+  <div class="box">${esc(d.nepaCons)}</div>
+
+  <div class="lbl">Real Estate/Regulatory Specialist:</div>
+  <div class="box">${esc(d.reSpec)}</div>
+
+  <div class="lbl">NEPA Requirement Type(s) Check all that apply:</div>
+  <div class="nepa-row">
+    <div class="nepa-item"><span class="ck">${cbChar(d.types.avian)}</span>&nbsp;Avian:</div>
+    <div class="nepa-item"><span class="ck">${cbChar(d.types.shpo)}</span>&nbsp;SHPO:</div>
+    <div class="nepa-item"><span class="ck">${cbChar(d.types.tribal)}</span>&nbsp;Tribal:</div>
+    <div class="nepa-item"><span class="ck">${cbChar(d.types.other)}</span>&nbsp;Other:${d.types.other && d.types.otherText ? ' ' + esc(d.types.otherText) : ''}</div>
+  </div>
+
+  <div class="lbl">Describe/List Requirements:</div>
+  <div class="box box-lg">${lines(d.requirements)}</div>
+
+  <div class="vz"><img src="${LOGO}" alt="verizon"></div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page">
+  <hr class="rule">
+
+  <div class="lbl">Construction Manager Name:</div>
+  <div class="box">${esc(d.cmName)}</div>
+
+  <div class="lbl">General Contractor Name &amp; Company Name:</div>
+  <div class="box">${esc(d.gcName)}</div>
+
+  <div class="lbl lbl-red">Monitoring Agency (List All):</div>
+  <div class="box box-md">${lines(d.monAgency)}</div>
+
+  <div class="lbl lbl-red">Monitoring Contact Phone # (List All):</div>
+  <div class="box box-md">${lines(d.monPhone)}</div>
+
+  <div class="ack" style="margin-top:22pt;">
+    <h2>Pre Construction Acknowledgement</h2>
+    <p><em>The responsible individual(s) listed below are certifying they have reviewed and understand the
+    Special Requirements <u>PRIOR TO CONSTRUCTION</u> as set forth in the regulatory approval.</em></p>
+
+    <div class="sig-lbl">Construction Manager:</div>
+    <div class="sig-box">&nbsp;</div>
+    <div class="sig-note">Sign &amp; Date</div>
+
+    <div class="sig-lbl" style="margin-top:22pt;">General Contractor:</div>
+    <div class="sig-box">&nbsp;</div>
+    <div class="sig-note">Sign &amp; Date</div>
+  </div>
+
+  <div class="vz"><img src="${LOGO}" alt="verizon"></div>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page">
+  <hr class="rule">
+
+  <div class="lbl">Dates of Monitoring (List All):</div>
+  <table class="mon-table">
+    <thead>
+      <tr>
+        <th style="width:18%">Date</th>
+        <th style="width:14%">Time In</th>
+        <th style="width:14%">Time Out</th>
+        <th>Monitor Name and Organization</th>
+      </tr>
+    </thead>
+    <tbody>${monRows(10)}</tbody>
+  </table>
+
+  <div class="ack" style="margin-top:36pt;">
+    <h2>Post Construction Acknowledgement</h2>
+    <p class="post-cert">I certify the on-site Special Requirement provisions have been completed.</p>
+    <div class="sig-lbl">General Contractor:</div>
+    <div class="sig-box">&nbsp;</div>
+    <div class="sig-note">Sign &amp; Date</div>
+  </div>
+
+  <p class="footer-note">***THIS DOCUMENT APPLIES TO NEPA SPECIAL REQUIREMENTS (AVIAN, SHPO, THPO, etc.)***</p>
+
+  <div class="vz"><img src="${LOGO}" alt="verizon"></div>
+</div>
+
+<script>window.addEventListener('load', function(){ window.print(); });<\/script>
+</body></html>`;
+}
+</script>
+</body>
+</html>
